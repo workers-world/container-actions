@@ -5,6 +5,7 @@
  * 对齐版本权威语义：版本 = package.json version，见 docs/ci-and-release.md / README「发版」。
  * 用法：node check-release-bump.mjs --base=master --tag-prefix=v
  *   --changed-file=<path>（可多次；供测试注入，缺省用 git diff）
+ * 环境变量 GITHUB_PR_TITLE：PR 标题；与 HEAD 提交信息含 [skip actions-release] 时跳过 bump（已发 tag 回填）。
  */
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
@@ -50,6 +51,19 @@ const product = changed.filter((f) => !NON_PRODUCT.test(f));
 
 if (product.length === 0) {
   console.log(`ok: 无产品文件变更（${changed.length} 个文件均为 docs/配置），跳过 bump 检查`);
+  process.exit(0);
+}
+
+const SKIP_MARKER = "[skip actions-release]";
+const prTitle = process.env.GITHUB_PR_TITLE || "";
+const headMessage = git(["log", "-1", "--format=%B"], true);
+if (
+  prTitle.includes(SKIP_MARKER) ||
+  headMessage.includes(SKIP_MARKER)
+) {
+  console.log(
+    `ok: 检测到 ${SKIP_MARKER}（PR 标题或 HEAD 提交），跳过 bump 检查（actions bundle 已发 tag 回填）`,
+  );
   process.exit(0);
 }
 
