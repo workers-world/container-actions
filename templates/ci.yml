@@ -38,6 +38,6 @@ jobs:
   docker-smoke:
     permissions:
       contents: read
-    uses: workers-world/container-actions/.github/workflows/container-ci.yml@actions/v0.1.0
+    uses: workers-world/container-actions/.github/workflows/container-ci.yml@actions/v0.1.2
     with:
       image: ghcr.io/workers-world/REPLACE_IMAGE
