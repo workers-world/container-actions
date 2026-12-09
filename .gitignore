@@ -2,6 +2,6 @@
 *.log
 .idea/
 .cursor/
-graft/
+/graft/
 .idea
 .ignore
